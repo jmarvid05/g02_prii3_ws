@@ -36,6 +36,7 @@ setup(
         'console_scripts': [
             'recorrer_arucos = eurobot_gazebo.recorrer_arucos:main',
             'detectar_arucos = eurobot_gazebo.detectar_arucos:main',
+            'control_visual = eurobot_gazebo.control_visual:main',
             'rectificar_cenital = eurobot_gazebo.rectificar_cenital:main',
         ],
     },    
