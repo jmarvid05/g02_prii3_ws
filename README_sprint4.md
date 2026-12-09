@@ -1,16 +1,21 @@
 # Sprint 4 — Eurobot y ArUcos
 
-**ROS 2 Humble · Gazebo · Nav2**  
+**Proyecto RII3 · Grupo G02**  
+**ROS 2 Humble · Gazebo · Nav2 · OpenCV**  
 **Sprint Review:** 17/12/2026
 
-## Estado
+## Estado del Sprint
 
-- **PBI 4.1:** detector `detectar_arucos.py` probado en **Gazebo**. Detecta ArUcos 20–23 y 51–59, publica ID y centro (X, Y) en píxeles en un topic por marcador. Comprobado que el topic del ArUco 51 desaparece al quitar el robot. **Pendiente probar con cámara USB real**.
-- **PBI 4.2:** `recorrer_arucos.py` programado para visitar los cuatro ArUcos y volver al centro usando Nav2 y coordenadas fijas. **Pendiente verificar el recorrido completo**.
-- **PBI 4.3:** pendiente: navegación guiada por las coordenadas detectadas con la cámara.
-- **PBI 4.4:** existe un launch para cámara USB + detector y recorrido opcional; falta integrar y comprobar Nav2 del robot real para la demostración completa.
+| Apartado | Simulación | Robot real |
+|---|---|---|
+| PBI 4.1 — Detección de ArUcos | Funcionando | Pendiente |
+| PBI 4.2 — Navegación por odometría | Recorrido completo funcionando | Pendiente de validar |
+| PBI 4.3 — Navegación visual | Recorrido completo funcionando | Pendiente |
+| PBI 4.4 — Demostración | Launch de simulación preparado | Pendiente de integrar y validar |
 
-## Preparación (portátil)
+## 1. Preparación
+
+Desde la raíz del workspace:
 
 ```bash
 cd ~/UNI/PROYECTOS3/g02_prii3_ws
@@ -19,50 +24,47 @@ colcon build --packages-select eurobot_gazebo --symlink-install
 source install/setup.bash
 ```
 
-En **cada terminal nueva**, ejecutar primero:
+Para las pruebas locales en simulación:
 
 ```bash
-source /opt/ros/humble/setup.bash
-source ~/UNI/PROYECTOS3/g02_prii3_ws/install/setup.bash
+export ROS_DOMAIN_ID=181
+export ROS_LOCALHOST_ONLY=1
 ```
 
-Los ejecutables `detectar_arucos` y `recorrer_arucos` deben estar registrados en `src/eurobot_gazebo/setup.py`.
+## 2. Detección de ArUcos — PBI 4.1
 
-## Simulación — Gazebo
+El nodo `detectar_arucos.py` utiliza OpenCV y el diccionario `DICT_4X4_100`.
 
-**Terminal 1 — Mundo:**
+Detecta los marcadores 20, 21, 22 y 23 del tablero y los marcadores 51–59 de los robots.
 
-```bash
-ros2 launch eurobot_gazebo eurobot_world.launch.py
+Nuestro JetBot02 utiliza el **ArUco 52**.
+
+El detector publica:
+
+- ID y centro del marcador en píxeles.
+- Orientación `ANGULO` para el ArUco 52.
+- Imagen de depuración con los centros y la flecha que indica el frente del robot.
+
+Topics principales:
+
+```text
+/overhead_camera/aruco_20
+/overhead_camera/aruco_21
+/overhead_camera/aruco_22
+/overhead_camera/aruco_23
+/overhead_camera/aruco_52
+/overhead_camera/aruco_debug
 ```
 
-**Terminal 2 — Detector de ArUcos:**
+La flecha y el sentido de giro se han comprobado en simulación. Cuando un marcador deja de detectarse, el nodo elimina su publicador correspondiente.
 
-```bash
-ros2 run eurobot_gazebo detectar_arucos --ros-args -p use_sim_time:=true -r /camera/image_raw:=/overhead_camera/image_raw
-```
+**Pendiente:** demostrar la detección con cámara USB real.
 
-**Comprobar detección (otra terminal):**
+## 3. Navegación por odometría — PBI 4.2
 
-```bash
-ros2 topic list | grep aruco
-ros2 topic echo /overhead_camera/aruco_20
-ros2 topic echo /overhead_camera/aruco_51
-```
+El nodo `recorrer_arucos.py` utiliza Nav2, el mapa del tablero y la odometría para enviar objetivos mediante `/navigate_to_pose`.
 
-Si se mueve un marcador, cambian sus coordenadas. Si deja de verse, el nodo elimina su publicador.
-
-**Para probar el recorrido**, iniciar también Nav2 + RViz en otra terminal y después el nodo:
-
-```bash
-ros2 launch eurobot_gazebo navigation.launch.py
-```
-
-```bash
-ros2 run eurobot_gazebo recorrer_arucos --ros-args -p use_sim_time:=true
-```
-
-### Destinos del recorrido
+Recorrido:
 
 | Orden | Destino | X (m) | Y (m) |
 |---|---|---:|---:|
@@ -72,43 +74,147 @@ ros2 run eurobot_gazebo recorrer_arucos --ros-args -p use_sim_time:=true
 | 4 | ArUco 23 | 2.4 | 0.6 |
 | 5 | Centro | 1.5 | 1.0 |
 
-El nodo envía cada destino con `/navigate_to_pose` en el frame `map` y espera su resultado antes de enviar el siguiente.
+El nodo espera el resultado de cada objetivo antes de enviar el siguiente.
 
-## Tablero real — Cámara USB cenital
+**Simulación:** recorrido completo probado correctamente.
 
-Archivo: `src/eurobot_gazebo/launch/sprint4_real.launch.py`.
+**Robot real:** pendiente de validar la odometría, los marcos TF y el seguimiento de la ruta.
 
-Si falta el controlador de cámara:
+## 4. Navegación visual — PBI 4.3
+
+El nodo `control_visual.py` utiliza las posiciones de los ArUcos detectados por la cámara cenital.
+
+**No utiliza Nav2 ni odometría.**
+
+Funcionamiento:
+
+1. Detecta el ArUco 52 del robot.
+2. Detecta el ArUco de destino.
+3. Calcula el error de orientación y distancia en píxeles.
+4. Gira hasta encarar el objetivo.
+5. Avanza corrigiendo la dirección.
+6. Al llegar, pasa al siguiente objetivo.
+
+Recorrido:
+
+**20 → 21 → 22 → 23 → Centro**
+
+En simulación se han comprobado:
+
+- La dirección de avance del robot.
+- El sentido de giro.
+- La llegada al primer ArUco.
+- El recorrido de los cuatro ArUcos.
+- El regreso a la posición inicial.
+
+Se utiliza una tolerancia de **70 píxeles** para los ArUcos y de **20 píxeles** para volver al centro.
+
+El controlador detiene el movimiento si pierde la detección necesaria.
+
+**Estado:** recorrido completo funcionando en simulación.
+
+## 5. Demostración en simulación — PBI 4.4
+
+El archivo `demo_sprint4.launch.py` permite iniciar las demostraciones desde un único launch.
+
+### Navegación visual
 
 ```bash
-sudo apt install ros-humble-v4l2-camera
+ros2 launch eurobot_gazebo demo_sprint4.launch.py modo:=vision mover:=true
 ```
 
-**Lanzar cámara USB y detector (sin mover el robot):**
+### Navegación por odometría
 
 ```bash
-ros2 launch eurobot_gazebo sprint4_real.launch.py
+ros2 launch eurobot_gazebo demo_sprint4.launch.py modo:=odometria mover:=true
 ```
 
-Si la cámara usa otro dispositivo:
+### Arranque sin movimiento
 
 ```bash
-ros2 launch eurobot_gazebo sprint4_real.launch.py dispositivo:=/dev/video2
+ros2 launch eurobot_gazebo demo_sprint4.launch.py modo:=vision mover:=false
 ```
 
-**Comprobar:**
+**Pendiente:** comprobar el funcionamiento completo de estos comandos unificados antes de la entrega.
+
+## 6. Preparación del JetBot02 real
+
+El laboratorio I3L7 utiliza:
 
 ```bash
-ros2 topic list | grep aruco
-ros2 topic echo /overhead_camera/aruco_20
+export ROS_DOMAIN_ID=28
+export ROS_LOCALHOST_ONLY=0
 ```
 
-**Recorrido opcional en robot real (NO ejecutar hasta preparar Nav2 real):**
+La cámara del aula publica los marcadores mediante topics `/overhead_camera/aruco_ID`.
+
+Para comprobar la comunicación desde el portátil:
 
 ```bash
-ros2 launch eurobot_gazebo sprint4_real.launch.py mover_robot:=true
+./comprobar_camara_aula.sh
 ```
 
-> **Importante:** este launch inicia cámara, detector y, opcionalmente, `recorrer_arucos`, pero **no arranca Nav2 ni los controladores del robot real**. Antes de usar `mover_robot:=true` deben funcionar la odometría, las TF y Nav2 real; también hay que verificar que el sistema `map` del tablero coincide con las coordenadas de simulación. Las coordenadas publicadas por el detector están en **píxeles**, no en metros.
+### Cámara y navegación visual
 
-**Diferencia entre apartados:** PBI 4.2 navega por objetivos fijos y odometría; PBI 4.3 deberá usar los datos de la cámara para guiar al robot.
+Launch preparado:
+
+```bash
+ros2 launch eurobot_gazebo visual_real.launch.py mover:=false
+```
+
+Este launch está preparado para procesar imágenes de la cámara, calcular el ángulo del ArUco 52 y publicar los datos de visión del grupo G02.
+
+Topics preparados:
+
+```text
+/robot2/vision/aruco_20
+/robot2/vision/aruco_21
+/robot2/vision/aruco_22
+/robot2/vision/aruco_23
+/robot2/vision/aruco_52
+/robot2/cmd_vel
+```
+
+**Pendiente de comprobar en el aula:**
+
+- Si la cámara compartida ofrece la imagen original.
+- Si podemos calcular `ANGULO` a partir de esa imagen.
+- Si el controlador físico de motores escucha exclusivamente `/robot2/cmd_vel`.
+- Si las velocidades y el sentido de giro funcionan correctamente en el JetBot real.
+
+No activar `mover:=true` hasta completar esas comprobaciones.
+
+### Software del JetBot
+
+El launch `jetbot_g02.launch.py` está preparado para utilizar el paquete del fabricante `jetbot_pro_ros2`.
+
+Su funcionamiento y el aislamiento de `/cmd_vel` deben comprobarse físicamente antes de utilizarlo.
+
+El workspace actualizado se clonará desde GitHub, conservando el software del fabricante instalado en `~/ros2_ws`.
+
+## 7. Archivos principales
+
+| Archivo | Función |
+|---|---|
+| `detectar_arucos.py` | Detección de marcadores y orientación |
+| `control_visual.py` | Recorrido mediante cámara |
+| `recorrer_arucos.py` | Recorrido mediante Nav2 |
+| `rectificar_cenital.py` | Rectificación opcional de cámara |
+| `demo_sprint4.launch.py` | Demostraciones en simulación |
+| `visual_real.launch.py` | Detección y control visual preparado para el aula |
+| `jetbot_g02.launch.py` | Arranque previsto del robot G02 |
+| `sprint4_real.launch.py` | Integración anterior con cámara USB |
+| `comprobar_camara_aula.sh` | Comprobación de la cámara compartida |
+
+## 8. Entrega
+
+El código final debe estar consolidado en la rama `main` del repositorio GitHub.
+
+Antes de la entrega se deben:
+
+- Validar los recorridos con el JetBot real.
+- Comprobar el launch único de demostración.
+- Actualizar los README con los comandos definitivos.
+- Preparar la presentación técnica y las demostraciones funcionales.
+
+**Fecha de revisión: 17 de diciembre de 2026.**
