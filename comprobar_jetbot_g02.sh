@@ -22,6 +22,6 @@ echo "=== CAMARA DEL AULA ==="
 ros2 topic list -t | grep overhead_camera
 
 echo "=== ARUCO 52 ==="
-timeout 8s ros2 topic echo --once /overhead_camera/aruco_52
+timeout 8s ros2 topic echo --once /overhead_camera/aruco_53
 
 echo "=== FIN DE COMPROBACIONES ==="
