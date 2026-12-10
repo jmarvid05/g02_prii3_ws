@@ -25,6 +25,7 @@ class ControlVisualReal(Node):
         self.ultimo_robot = 0
         self.estado = 'inicio'
         self.offset = 0.0
+        self.camara_perdida = False
 
         # Recibimos los ArUcos de la cámara del aula
         self.suscripciones = []
@@ -82,10 +83,25 @@ class ControlVisualReal(Node):
         ahora = time.monotonic()
 
         # Si perdemos la cámara, paramos
+        # Si perdemos el ArUco 53, esperamos a recuperarlo
         if ahora - self.ultimo_robot > 1.0:
-            self.fallo('Perdida la cámara del robot')
+            self.detener()
+
+            if not self.camara_perdida:
+                self.get_logger().warn('ArUco 53 perdido. Buscando...')
+                self.camara_perdida = True
+
             return
 
+        # Cuando vuelve a detectarse, continuamos
+        if self.camara_perdida:
+            self.camara_perdida = False
+            self.get_logger().info('ArUco 53 recuperado. Continuamos la ruta')
+
+            if self.estado == 'calibrar':
+                self.estado = 'inicio'
+                return
+            
         x, y, yaw = self.robot
 
         if self.estado == 'inicio':
@@ -136,11 +152,11 @@ class ControlVisualReal(Node):
         if objetivo == 'centro':
             # Volvemos al centro con 7 cm de tolerancia
             destino_x, destino_y = 1.5, 1.0
-            tolerancia = 0.07
+            tolerancia = 0.02
         else:
             # Nos acercamos a 7 cm del centro del ArUco
             destino_x, destino_y = self.fijos[objetivo]
-            tolerancia = 0.07
+            tolerancia = 0.02
 
         dx = destino_x - x
         dy = destino_y - y
@@ -175,8 +191,8 @@ class ControlVisualReal(Node):
 
         # Giramos para encarar el objetivo
         velocidad.angular.z = max(
-            -0.4,
-            min(0.4, error)
+            -0.3,
+            min(0.3, error)
         )
 
         # Avanzamos cuando estamos orientados
@@ -184,7 +200,7 @@ class ControlVisualReal(Node):
         if abs(error) < 0.25:
 
             velocidad.linear.x = min(
-                0.10,
+                0.25,
                 max(0.025, 0.50 * (distancia - tolerancia))
             )
 
