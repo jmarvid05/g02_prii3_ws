@@ -32,7 +32,7 @@ def generate_launch_description():
             executable='detectar_arucos',
             name='detector_g02',
             output='screen',
-            parameters=[{'use_sim_time': False}],
+            parameters=[{'use_sim_time': False, 'robot_id': 53}],
             remappings=[
                 ('/camera/image_raw', LaunchConfiguration('imagen')),
                 ('/overhead_camera/aruco_debug', '/robot2/vision/debug')
@@ -45,7 +45,7 @@ def generate_launch_description():
             executable='control_visual',
             name='control_visual_g02',
             output='screen',
-            parameters=[{'use_sim_time': False}],
+            parameters=[{'use_sim_time': False, 'robot_id': 53}],
             remappings=remapeos + [
                 ('/cmd_vel', '/robot2/cmd_vel')
             ],

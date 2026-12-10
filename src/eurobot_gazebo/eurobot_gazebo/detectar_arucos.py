@@ -13,6 +13,9 @@ class ArucoDetection(Node):
     def __init__(self):
         super().__init__('aruco_detection')
 
+        self.declare_parameter('robot_id', 52)
+        self.robot_id = self.get_parameter('robot_id').value
+
         self.bridge = CvBridge()
 
         # Diccionario de ArUcos del tablero
@@ -83,7 +86,7 @@ class ArucoDetection(Node):
                 )
 
                 # Dibujamos hacia dónde mira nuestro robot
-                if marker_id == 52:
+                if marker_id == self.robot_id:
 
                     # El frente está hacia el eje X negativo del marcador
                     izquierda_x = (puntos[0][0] + puntos[3][0]) / 2
@@ -117,7 +120,7 @@ class ArucoDetection(Node):
                 mensaje.data = f'ID: {marker_id}, X: {x}, Y: {y}'
 
                 # El robot también publica su orientación en radianes
-                if marker_id == 52:
+                if marker_id == self.robot_id:
                     mensaje.data += f', ANGULO: {angulo:.3f}'
 
                 self.publicadores[marker_id].publish(mensaje)

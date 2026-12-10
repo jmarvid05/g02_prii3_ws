@@ -18,6 +18,9 @@ class ControlVisual(Node):
         self.terminado = False
 
         # Posición del robot y punto donde empieza
+        self.declare_parameter('robot_id', 52)
+        self.robot_id = self.get_parameter('robot_id').value
+
         self.robot = None
         self.centro_inicial = None
         self.ultimo_robot = 0
@@ -28,7 +31,7 @@ class ControlVisual(Node):
         # Recibimos la posición y orientación del JetBot
         self.create_subscription(
             String,
-            '/overhead_camera/aruco_52',
+            f'/overhead_camera/aruco_{self.robot_id}',
             self.recibir_robot,
             10
         )
