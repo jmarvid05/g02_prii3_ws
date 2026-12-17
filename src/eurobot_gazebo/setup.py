@@ -38,7 +38,6 @@ setup(
             'detectar_arucos = eurobot_gazebo.detectar_arucos:main',
             'control_visual = eurobot_gazebo.control_visual:main',
             'control_visual_real = eurobot_gazebo.control_visual_real:main',
-            'rectificar_cenital = eurobot_gazebo.rectificar_cenital:main',
         ],
     },    
 )

@@ -186,11 +186,9 @@ Pendiente de validar completamente en el JetBot real.
 | `control_visual.py` | Recorrido visual en simulación |
 | `control_visual_real.py` | Recorrido visual real con la cámara del aula |
 | `recorrer_arucos.py` | Recorrido mediante Nav2 |
-| `rectificar_cenital.py` | Rectificación opcional de cámara |
 | `demo_sprint4.launch.py` | Visión y odometría simuladas y visión real |
 | `visual_real.launch.py` | Detección y control visual preparado para el aula |
 | `jetbot_g02.launch.py` | Arranque previsto del robot G02 |
-| `sprint4_real.launch.py` | Integración anterior con cámara USB |
 
 ## 8. Entrega
 
