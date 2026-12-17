@@ -2,7 +2,20 @@
 
 Este documento contiene la configuración y los comandos específicos utilizados con el **JetBot real**.
 
-## Datos del robot
+## Sprint 4 — Configuración actual
+
+- IP: `192.168.111.235`
+- Usuario SSH: `jetbot`
+- ROS 2: Humble
+- ROS_DOMAIN_ID: `28`
+- ROS_LOCALHOST_ONLY: `0`
+- ArUco del robot: `53`
+- Motores: `/robot2/cmd_vel`
+- Cámara cenital compartida por red Wi-Fi.
+
+Los comandos del Sprint 4 están en [README_sprint4.md](README_sprint4.md).
+
+## Datos del robot (Sprint 3 — histórico)
 
 ```text
 IP: 172.16.190.172

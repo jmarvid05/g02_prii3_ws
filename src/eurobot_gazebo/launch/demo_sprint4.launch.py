@@ -18,6 +18,24 @@ def configurar(context):
     modo = LaunchConfiguration('modo').perform(context)
     mover = LaunchConfiguration('mover').perform(context) == 'true'
 
+    # En el robot real utilizamos directamente la cámara del aula
+    if modo == 'vision_real':
+        if not mover:
+            return []
+
+        return [
+            Node(
+                package='eurobot_gazebo',
+                executable='control_visual_real',
+                name='control_visual_real',
+                parameters=[{
+                    'use_sim_time': False,
+                    'solo_primero': False
+                }],
+                output='screen'
+            )
+        ]
+
     carpeta = os.path.join(
         get_package_share_directory('eurobot_gazebo'),
         'launch'
@@ -103,7 +121,7 @@ def generate_launch_description():
         DeclareLaunchArgument(
             'modo',
             default_value='vision',
-            choices=['vision', 'odometria']
+            choices=['vision', 'odometria', 'vision_real']
         ),
         DeclareLaunchArgument(
             'mover',

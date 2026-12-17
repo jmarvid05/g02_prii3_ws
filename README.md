@@ -6,6 +6,8 @@ El repositorio contiene el trabajo realizado durante los distintos sprints del p
 
 ## Documentación
 
+- [Sprint 4](README_sprint4.md) — Eurobot y ArUcos.
+
 - [Sprint 1](README_sprint1.md)  
   Turtlesim, movimiento y servicios ROS 2.
 
