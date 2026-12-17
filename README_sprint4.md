@@ -191,7 +191,6 @@ Pendiente de validar completamente en el JetBot real.
 | `visual_real.launch.py` | Detección y control visual preparado para el aula |
 | `jetbot_g02.launch.py` | Arranque previsto del robot G02 |
 | `sprint4_real.launch.py` | Integración anterior con cámara USB |
-| `comprobar_camara_aula.sh` | Comprobación de la cámara compartida |
 
 ## 8. Entrega
 
