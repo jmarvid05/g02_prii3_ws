@@ -183,15 +183,15 @@ class ControlVisual(Node):
 
         # Corregimos el sentido de giro de la imagen
         velocidad.angular.z = max(
-            -0.4,
-            min(0.4, -0.8 * error)
+            -0.7,
+            min(0.7, -1.2 * error)
         )
 
         # Avanzamos despacio cuando estamos bien orientados
         if abs(error) < 0.2:
             velocidad.linear.x = min(
-                0.07,
-                0.00015 * distancia
+                0.20,
+                0.00045 * distancia
             )
 
         # Enviamos el movimiento al robot
